@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cửa Hàng Thời Trang Trực Tuyến 24/7</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #fcfbfc; color: #222; padding: 20px; }
+        header { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        header h1 { color: #2c3e50; font-size: 28px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        header p { color: #7f8c8d; font-style: italic; }
+        
+        /* Thanh tìm kiếm */
+        .search-container { max-width: 500px; margin: 0 auto 30px; display: flex; }
+        .search-container input { flex: 1; padding: 12px 15px; border: 2px solid #ddd; border-radius: 25px 0 0 25px; outline: none; font-size: 15px; transition: 0.3s; }
+        .search-container input:focus { border-color: #2c3e50; }
+        .search-container button { padding: 12px 25px; background: #2c3e50; border: none; color: white; border-radius: 0 25px 25px 0; cursor: pointer; font-size: 15px; font-weight: bold; }
+        .search-container button:hover { background: #1a252f; }
+
+        /* Danh sách lưới sản phẩm thời trang */
+        .clothing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .product-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: 0.3s; display: flex; flex-direction: column; border: 1px solid #f0f0f0; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+        .product-img { width: 100%; height: 340px; object-fit: cover; background-color: #fafafa; }
+        .product-info { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-title { font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 8px; line-height: 1.4; }
+        .product-price { color: #e74c3c; font-weight: bold; font-size: 18px; margin-bottom: 15px; }
+        .btn-order { background: #2c3e50; color: white; border: none; padding: 12px; text-align: center; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; text-decoration: none; display: block; text-transform: uppercase; font-size: 13px; letter-spacing: 0.5px; transition: 0.2s; }
+        .btn-order:hover { background: #e74c3c; }
+
+        /* Bộ nút điều khiển Phân trang */
+        .pagination { display: flex; justify-content: center; gap: 8px; margin: 40px 0; }
+        .pagination button { padding: 10px 16px; border: 1px solid #ddd; background: white; cursor: pointer; border-radius: 4px; font-weight: bold; color: #555; transition: 0.2s; }
+        .pagination button.active { background: #2c3e50; color: white; border-color: #2c3e50; }
+        .pagination button:hover:not(.active):not(:disabled) { background: #f5f5f5; border-color: #bbb; }
+        .pagination button:disabled { background: #f9f9f9; color: #ccc; cursor: not-allowed; border-color: #eaeaea; }
+
+        /* Khung hướng dẫn thanh toán QR */
+        .payment-section { max-width: 600px; margin: 50px auto 20px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; border-top: 4px solid #2c3e50; }
+        .payment-section h2 { margin-bottom: 18px; color: #2c3e50; font-size: 22px; text-transform: uppercase; }
+        .payment-section p { font-size: 15px; margin-bottom: 8px; color: #444; text-align: left; max-width: 450px; margin-left: auto; margin-right: auto; }
+        .qr-code { max-width: 240px; width: 100%; margin: 20px auto; border: 1px solid #eaeaea; padding: 10px; background: #fff; display: block; }
+        .payment-note { font-size: 13px; color: #7f8c8d; font-style: italic; margin-top: 5px; text-align: center !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Boutique Thời Trang Hiện Đại 24/7</h1>
+        <p>Xu hướng mới nhất - Định hình phong cách của bạn</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Tìm kiếm áo thun, quần jeans, váy đầm...">
+        <button onclick="searchProduct()">Tìm Kiếm</button>
+    </div>
+
+    <div class="clothing-grid" id="productGrid"></div>
+
+    <div class="pagination" id="pagination"></div>
+
+    <div class="payment-section">
+        <h2>Hướng Dẫn Mua Hàng & Thanh Toán</h2>
+        <p><strong>Bước 1:</strong> Lựa chọn trang phục ưng ý, bấm "Đặt Hàng Ngay" để khai báo size, màu sắc và địa chỉ nhận.</p>
+        <p><strong>Bước 2:</strong> Thực hiện chuyển khoản quét mã QR ngân hàng hoặc ví điện tử phía dưới để xác thực đơn.</p>
+        
+        <img class="qr-code" src="images/qr-thanh-toan.png" alt="Mã QR Thanh Toán">
+        
+        <p class="payment-note">*Cú pháp chuyển khoản: [Họ tên khách hàng] + [Số điện thoại đặt hàng]</p>
+    </div>
+
+    <script>
+        // Danh sách 18 mặt hàng thời trang mẫu (Đường dẫn ảnh cục bộ)
+       const products = [
+            { id: 1, name: "Áo Thun Unisex Cotton Basic", price: "185.000đ", img: "images/ao-thun-unisex.jpg" },
+            { id: 2, name: "Áo Sơ Mi Lụa Cổ Đức Công Sở", price: "290.000đ", img: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500&q=80" },
+            { id: 3, name: "Quần Jeans Nam Dáng Suông Premium", price: "350.000đ", img: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=500&q=80" },
+            { id: 4, name: "Váy Hoa Nhí Dáng Dài Hàn Quốc", price: "320.000đ", img: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=500&q=80" },
+            { id: 5, name: "Áo Khoác Bomber Kaki Phong Cách", price: "450.000đ", img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500&q=80" },
+            { id: 6, name: "Chân Váy Tennis Xếp Ly Cá Tính", price: "150.000đ", img: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500&q=80" },
+            { id: 7, name: "Áo Polo Nam Thể Thao Phối Cổ", price: "220.000đ", img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=500&q=80" },
+            { id: 8, name: "Quần Tây Baggy Nữ Cạp Cao", price: "240.000đ", img: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=500&q=80" },
+            { id: 9, name: "Bộ Đồ Thể Thao Nỉ Hoodie Thu Đông", price: "390.000đ", img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500&q=80" },
+            { id: 10, name: "Đầm Dự Tiệc Trễ Vai Sang Trọng", price: "480.000đ", img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?w=500&q=80" },
+            { id: 11, name: "Áo Blazer Dáng Rộng Hiện Đại", price: "380.000đ", img: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=500&q=80" },
+            { id: 12, name: "Quần Short Kaki Đi Biển Năng Động", price: "135.000đ", img: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=500&q=80" },
+            { id: 13, name: "Áo Len Cardigan Dệt Kim Dày Dặn", price: "295.000đ", img: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=500&q=80" },
+            { id: 14, name: "Chân Váy Jean Dáng Dài Xẻ Tà", price: "260.000đ", img: "images/chan-vay-jean.jpg" }, 
+            { id: 15, name: "Áo Croptop Cổ Vuông Tay Bồng", price: "145.000đ", img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=500&q=80" },
+            { id: 16, name: "Quần Jogger Túi Hộp Chất Lừ", price: "280.000đ", img: "images/quan-jogger.jpg" },
+            { id: 17, name: "Áo Sơ Mi Kiểu Voan Hoa Thanh Lịch", price: "210.000đ", img: "https://images.unsplash.com/photo-1603252109303-2751441dd157?w=500&q=80" },
+            { id: 18, name: "Áo Khoác Gió Chống Nước 2 Lớp", price: "310.000đ", img: "https://images.unsplash.com/photo-1604644401890-0bd678c83788?w=500&q=80" }
+        ];
+        // ĐƯỜNG LINK GOOGLE FORM MUA HÀNG CỦA BẠN
+        const googleFormUrl = "https://forms.gle/D1QgJAYS4f3uNgXS9"; 
+
+        let filteredProducts = [...products];
+        const itemsPerPage = 6; // Phân trang: 6 sản phẩm/trang
+        let currentPage = 1;
+
+        function displayProducts(page) {
+            const productGrid = document.getElementById('productGrid');
+            productGrid.innerHTML = "";
+            
+            const start = (page - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const paginatedItems = filteredProducts.slice(start, end);
+
+            if(paginatedItems.length === 0) {
+                productGrid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; font-weight:bold; color:#999; padding: 40px 0;">Không tìm thấy mẫu trang phục nào phù hợp với từ khóa.</p>`;
+                return;
+            }
+
+            paginatedItems.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${prod.img}" alt="${prod.name}" class="product-img" onerror="this.src='https://via.placeholder.com/280x340.png?text=Hinh+Anh+Trang+Phuc'">
+                    <div class="product-info">
+                        <div>
+                            <div class="product-title">${prod.name}</div>
+                            <div class="product-price">${prod.price}</div>
+                        </div>
+                        <a href="${googleFormUrl}" target="_blank" class="btn-order">Đặt Hàng Ngay</a>
+                    </div>
+                `;
+                productGrid.appendChild(card);
+            });
+
+            displayPagination();
+        }
+
+        function displayPagination() {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = "";
+
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            if (totalPages <= 1) return;
+
+            const prevBtn = document.createElement('button');
+            prevBtn.innerText = "« Trước";
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => { currentPage--; displayProducts(currentPage); };
+            pagination.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement('button');
+                btn.innerText = i;
+                if (i === currentPage) btn.className = 'active';
+                btn.onclick = () => { currentPage = i; displayProducts(currentPage); };
+                pagination.appendChild(btn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.innerText = "Sau »";
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => { currentPage++; displayProducts(currentPage); };
+            pagination.appendChild(nextBtn);
+        }
+
+        function searchProduct() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            filteredProducts = products.filter(p => p.name.toLowerCase().includes(searchTerm));
+            currentPage = 1;
+            displayProducts(currentPage);
+        }
+
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                searchProduct();
+            }
+        });
+
+        displayProducts(currentPage);
+    </script>
+</body>
+</html>
